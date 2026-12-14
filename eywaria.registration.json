@@ -24,7 +24,7 @@
     {
       "id": "eywaria-tpl-svc-service",
       "name": "Service",
-      "kind": "server",
+      "kind": "worker",
       "path": "backend/runtime",
       "eywarian": "eywaria-tpl-svc-backend",
       "channels": ["web-cdn"],
