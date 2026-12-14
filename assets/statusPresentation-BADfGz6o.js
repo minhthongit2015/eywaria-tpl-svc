@@ -1,0 +1,2 @@
+var e={healthy:{label:`Healthy`,tone:`success`},attention:{label:`Attention`,tone:`warning`},blocked:{label:`Blocked`,tone:`error`}};function t(t){return e[t].label}function n(t){return e[t].tone}export{n,t};
+//# sourceMappingURL=statusPresentation-BADfGz6o.js.map
