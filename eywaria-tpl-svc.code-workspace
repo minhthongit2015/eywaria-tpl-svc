@@ -1,0 +1,45 @@
+{
+  // Open this file, not the folder: the two scopes are read together
+  // constantly, and a single-folder window makes every cross-scope jump a
+  // manual navigation. Both scopes live under one workspace root — they are
+  // not two workspaces, so there is one folder entry here, not one per scope.
+  "folders": [
+    { "name": "service-console", "path": "." },
+    // Reference roots. Workspace dependencies resolve to their raw sources, so
+    // these are the trees a definition jump lands in; without them the editor
+    // opens files that belong to no folder and search never reaches them.
+    { "name": "eywaria (reference)", "path": "../../eywaria" },
+    { "name": "libraries (reference)", "path": "../../libraries" },
+  ],
+  "settings": {
+    "editor.formatOnSave": true,
+    "editor.defaultFormatter": "esbenp.prettier-vscode",
+    "editor.codeActionsOnSave": { "source.fixAll.eslint": "explicit" },
+    "typescript.tsdk": "node_modules/typescript/lib",
+    "typescript.enablePromptUseWorkspaceTsdk": true,
+    "typescript.preferences.importModuleSpecifier": "shortest",
+    "javascript.preferences.importModuleSpecifier": "shortest",
+    "eslint.useFlatConfig": true,
+    "eslint.workingDirectories": [{ "mode": "auto" }],
+    "files.exclude": {
+      "**/node_modules": true,
+      "**/dist": true,
+    },
+    "search.exclude": {
+      "**/node_modules": true,
+      "**/dist": true,
+      "**/pnpm-lock.yaml": true,
+    },
+    "files.watcherExclude": {
+      "**/node_modules/**": true,
+      "**/dist/**": true,
+    },
+    // Vitest lives in each scope's test package only; without this the
+    // extension reports "Vitest not found" for every other package.
+    "vitest.configSearchPatternExclude": "**/{node_modules,dist,build,coverage}/**",
+    "git.ignoreLimitWarning": true,
+  },
+  "extensions": {
+    "recommendations": ["dbaeumer.vscode-eslint", "esbenp.prettier-vscode", "vitest.explorer"],
+  },
+}

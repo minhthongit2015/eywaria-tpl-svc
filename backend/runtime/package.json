@@ -1,0 +1,38 @@
+{
+  "name": "@eywaria-tpl-svc/backend-runtime",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Runtime adapter: CLI flag parsing, loop lifecycle, process signal handling, and Eywaria registration",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "main": "dist/index.js",
+  "exports": {
+    "./EywariaTplSvcBackend": {
+      "types": "./src/EywariaTplSvcBackend.ts",
+      "import": "./src/EywariaTplSvcBackend.ts"
+    }
+  },
+  "scripts": {
+    "dev": "eywarian-node-dev --conditions=development src/index.ts",
+    "dev:tsx": "tsx watch --conditions=development src/index.ts",
+    "build": "tsup",
+    "start": "node dist/index.js",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@eywaria-libs/app-platform": "workspace:*",
+    "@eywaria-tpl-svc/backend-client": "workspace:*",
+    "@eywaria-tpl-svc/backend-core": "workspace:*",
+    "@eywaria-tpl-svc/backend-eywarian": "workspace:*",
+    "dotenv": "17.4.2"
+  },
+  "devDependencies": {
+    "@eywaria-libs/eywarian-vite": "workspace:*",
+    "@types/node": "22.15.21",
+    "tsup": "8.5.1",
+    "tsx": "4.22.3",
+    "typescript": "6.0.3"
+  }
+}

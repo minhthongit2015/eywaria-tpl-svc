@@ -1,0 +1,199 @@
+{
+  // Every task here runs a script that already exists in package.json. A task
+  // that duplicates a command instead of calling the script is a second
+  // definition of how this repo builds, and the two drift.
+  //
+  // Two scopes, one task list: the labels name the scope because both halves
+  // are started, checked and debugged from the same window.
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Dev: service + console",
+      "detail": "Runs both scopes together",
+      "dependsOn": ["Dev: service", "Dev: console"],
+      "dependsOrder": "parallel",
+      "group": { "kind": "build", "isDefault": true },
+      "icon": { "id": "rocket", "color": "terminal.ansiGreen" },
+      "problemMatcher": []
+    },
+    {
+      "label": "Dev: service",
+      "detail": "The Node service: connects and registers its definition",
+      "type": "shell",
+      "command": "pnpm dev",
+      "options": { "cwd": "${workspaceFolder}" },
+      "isBackground": true,
+      "group": "build",
+      "icon": { "id": "server-process", "color": "terminal.ansiBlue" },
+      "presentation": { "reveal": "always", "panel": "dedicated", "group": "dev" },
+      // A background task without a background matcher never reports "ready",
+      // so anything waiting on it - dependsOn, preLaunchTask - waits forever.
+      "problemMatcher": {
+        "owner": "service-console-service",
+        "fileLocation": ["relative", "${workspaceFolder}/backend/runtime"],
+        "pattern": {
+          "regexp": "^(.*\\.tsx?)\\((\\d+),(\\d+)\\):\\s+(error|warning)\\s+(TS\\d+):\\s+(.*)$",
+          "file": 1,
+          "line": 2,
+          "column": 3,
+          "severity": 4,
+          "code": 5,
+          "message": 6
+        },
+        "background": {
+          "activeOnStart": true,
+          "beginsPattern": "starting",
+          "endsPattern": "(registered as|not registered)"
+        }
+      }
+    },
+    {
+      "label": "Dev: console",
+      "detail": "Vite dev server for the browser console",
+      "type": "shell",
+      "command": "pnpm dev:console",
+      "options": { "cwd": "${workspaceFolder}" },
+      "isBackground": true,
+      "group": "build",
+      "icon": { "id": "browser", "color": "terminal.ansiMagenta" },
+      "presentation": { "reveal": "always", "panel": "dedicated", "group": "dev" },
+      "problemMatcher": {
+        "owner": "vite",
+        "fileLocation": ["relative", "${workspaceFolder}/frontend/app"],
+        "pattern": {
+          "regexp": "^(.*\\.tsx?)\\((\\d+),(\\d+)\\):\\s+(error|warning)\\s+(TS\\d+):\\s+(.*)$",
+          "file": 1,
+          "line": 2,
+          "column": 3,
+          "severity": 4,
+          "code": 5,
+          "message": 6
+        },
+        "background": {
+          "activeOnStart": true,
+          "beginsPattern": "VITE v",
+          "endsPattern": "ready in \\d+"
+        }
+      }
+    },
+    {
+      "label": "Build: all",
+      "detail": "Service bundle and console bundle",
+      "type": "shell",
+      "command": "pnpm build",
+      "options": { "cwd": "${workspaceFolder}" },
+      "group": "build",
+      "icon": { "id": "package", "color": "terminal.ansiYellow" },
+      "presentation": { "reveal": "always", "panel": "dedicated", "clear": true },
+      "problemMatcher": ["$tsc"]
+    },
+    {
+      "label": "Start: production service",
+      "detail": "Runs the built bundle, the way a deployment does",
+      "type": "shell",
+      "command": "pnpm start",
+      "options": { "cwd": "${workspaceFolder}" },
+      "isBackground": true,
+      "group": "build",
+      "icon": { "id": "play-circle", "color": "terminal.ansiGreen" },
+      "presentation": { "reveal": "always", "panel": "dedicated", "group": "prod" },
+      "problemMatcher": {
+        "owner": "service-console-production",
+        "pattern": { "regexp": "^(fatal error.*)$", "message": 1 },
+        "background": {
+          "activeOnStart": true,
+          "beginsPattern": "starting",
+          "endsPattern": "(registered as|not registered)"
+        }
+      }
+    },
+    {
+      "label": "Preview: production console",
+      "type": "shell",
+      "command": "pnpm preview",
+      "options": { "cwd": "${workspaceFolder}" },
+      "isBackground": true,
+      "group": "build",
+      "icon": { "id": "browser", "color": "terminal.ansiMagenta" },
+      "presentation": { "reveal": "always", "panel": "dedicated", "group": "prod" },
+      "problemMatcher": {
+        "owner": "vite-preview",
+        "pattern": { "regexp": "^\\s*(error)\\s+(.*)$", "severity": 1, "message": 2 },
+        "background": {
+          "activeOnStart": true,
+          "beginsPattern": "vite v",
+          "endsPattern": "Local:"
+        }
+      }
+    },
+    {
+      "label": "Test: run",
+      "detail": "Both scopes' test packages",
+      "type": "shell",
+      "command": "pnpm test",
+      "options": { "cwd": "${workspaceFolder}" },
+      "group": { "kind": "test", "isDefault": true },
+      "icon": { "id": "beaker", "color": "terminal.ansiCyan" },
+      "presentation": { "reveal": "always", "panel": "dedicated", "clear": true },
+      "problemMatcher": []
+    },
+    {
+      "label": "Check: typecheck",
+      "type": "shell",
+      "command": "pnpm typecheck",
+      "options": { "cwd": "${workspaceFolder}" },
+      "group": "test",
+      "icon": { "id": "check-all", "color": "terminal.ansiBlue" },
+      "presentation": { "reveal": "always", "panel": "dedicated", "clear": true },
+      "problemMatcher": ["$tsc"]
+    },
+    {
+      "label": "Check: lint",
+      "type": "shell",
+      "command": "pnpm lint",
+      "options": { "cwd": "${workspaceFolder}" },
+      "group": "test",
+      "icon": { "id": "law", "color": "terminal.ansiBlue" },
+      "presentation": { "reveal": "always", "panel": "dedicated", "clear": true },
+      "problemMatcher": ["$eslint-stylish"]
+    },
+    {
+      "label": "Check: formatting",
+      "type": "shell",
+      "command": "pnpm format:check",
+      "options": { "cwd": "${workspaceFolder}" },
+      "group": "test",
+      "icon": { "id": "symbol-color", "color": "terminal.ansiBlue" },
+      "presentation": { "reveal": "always", "panel": "dedicated", "clear": true },
+      "problemMatcher": []
+    },
+    {
+      "label": "Check: everything",
+      "detail": "Typecheck, lint, formatting and tests - the pre-commit set",
+      "dependsOn": ["Check: typecheck", "Check: lint", "Check: formatting", "Test: run"],
+      "dependsOrder": "sequence",
+      "group": "test",
+      "icon": { "id": "checklist", "color": "terminal.ansiGreen" },
+      "problemMatcher": []
+    },
+    {
+      "label": "Fix: lint and formatting",
+      "type": "shell",
+      "command": "pnpm lint:fix && pnpm format",
+      "options": { "cwd": "${workspaceFolder}" },
+      "icon": { "id": "wand", "color": "terminal.ansiYellow" },
+      "presentation": { "reveal": "always", "panel": "dedicated", "clear": true },
+      "problemMatcher": []
+    },
+    {
+      "label": "Install: dependencies",
+      "detail": "Installs from the container root, which owns the lockfile",
+      "type": "shell",
+      "command": "pnpm install",
+      "options": { "cwd": "${workspaceFolder}/../.." },
+      "icon": { "id": "cloud-download", "color": "terminal.ansiWhite" },
+      "presentation": { "reveal": "always", "panel": "dedicated", "clear": true },
+      "problemMatcher": []
+    }
+  ]
+}

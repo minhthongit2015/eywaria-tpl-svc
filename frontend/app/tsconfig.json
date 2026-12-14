@@ -1,0 +1,22 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "types": ["node", "vite/client"],
+    // The root config resolves `@eywaria-libs/*` to their source (`development`), which type-checks
+    // the whole of ui-library and ui-prebuilt under THIS project's settings - and those sources
+    // import each other through their own `@engine/*`, `@system/*` aliases that only their own
+    // tsconfig knows, so ~2,000 errors are reported inside libraries this project does not own.
+    // Both ship declarations (`types/`), which is what every other eywarian's console is checked
+    // against; Vite still reads the source.
+    "customConditions": [],
+    // `app-platform` is the one library with no declarations built, and `@eywaria/eywaria-client`
+    // reaches it; this points the checker at its source for that one library, as the root config of
+    // `eywaria` and `investment-desk` do.
+    "paths": {
+      "@eywaria-libs/app-platform": ["../../../../libraries/app-platform/src/index.ts"],
+      "@eywaria-libs/app-platform/*": ["../../../../libraries/app-platform/src/*/index.ts"]
+    }
+  },
+  "include": ["src", "vite.config.ts"],
+  "exclude": ["node_modules", "dist"]
+}

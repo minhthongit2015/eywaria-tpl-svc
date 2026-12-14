@@ -1,0 +1,39 @@
+{
+  "compilerOptions": {
+    // Eywaria workspace packages resolve to raw `src/*.ts`, so this project also
+    // type-checks their sources. Two settings exist for that and nothing else:
+    // `allowImportingTsExtensions` (they spell some imports with `.ts`) and DOM in
+    // `lib` (their client and transport code is written against web types).
+    // Dropping either fails inside `@eywaria/*`, not in this template's own code.
+    "target": "ES2022",
+    "module": "ESNext",
+    // Bundler resolution, not NodeNext: Eywaria workspace sources use
+    // extensionless relative imports that NodeNext rejects. Bundler still
+    // accepts this template's own `./x.js` specifiers.
+    "moduleResolution": "Bundler",
+    // `@eywaria-libs/*` export their source under the `development` condition and point `types`
+    // at a `dist` only their own production build writes. This resolves the source, the same file
+    // Vite, Vitest, tsx and the tsup bundle read.
+    "customConditions": ["development"],
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "allowImportingTsExtensions": true,
+    // Ambient type packages are opted into per package, so the browser scope
+    // cannot silently acquire Node globals it will not have at run time — the
+    // one setting a two-scope template needs that a single-scope one does not.
+    "types": [],
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "sourceMap": true,
+    "resolveJsonModule": true,
+    "forceConsistentCasingInFileNames": true,
+    "isolatedModules": true,
+    "noEmit": true,
+    // JSX is declared here rather than only in the frontend packages because the
+    // frontend scope's every package may render; the backend scope opts out by
+    // simply never importing JSX, which costs it nothing.
+    "jsx": "preserve",
+    "jsxImportSource": "solid-js"
+  }
+}

@@ -1,0 +1,50 @@
+{
+  "$schema": "../../eywaria/packages/system/cli/registry-cli/schema/eywaria.registration.schema.json",
+  "schemaVersion": 1,
+  "eywarians": [
+    {
+      "eywarianId": "eywaria-tpl-svc-backend",
+      "displayName": "Service",
+      "kind": "standalone",
+      "definitions": ["backend/eywarian/src"],
+      "layer": {
+        "mode": "inherit"
+      }
+    },
+    {
+      "eywarianId": "eywaria-tpl-svc-console",
+      "displayName": "Service console",
+      "kind": "app",
+      "definitions": ["frontend/eywarian/src"],
+      "users": "owner-reach",
+      "origins": ["http://localhost:4440", "http://127.0.0.1:4440"]
+    }
+  ],
+  "apps": [
+    {
+      "id": "eywaria-tpl-svc-service",
+      "name": "Service",
+      "kind": "server",
+      "path": "backend/runtime",
+      "eywarian": "eywaria-tpl-svc-backend",
+      "channels": ["web-cdn"],
+      "build": {
+        "command": "pnpm build",
+        "output": "dist",
+        "start": "pnpm start"
+      }
+    },
+    {
+      "id": "eywaria-tpl-svc-web",
+      "name": "Service console",
+      "kind": "web-app",
+      "path": "frontend/app",
+      "eywarian": "eywaria-tpl-svc-console",
+      "channels": ["web-cdn"],
+      "build": {
+        "command": "pnpm build",
+        "output": "dist"
+      }
+    }
+  ]
+}

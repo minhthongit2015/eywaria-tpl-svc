@@ -1,0 +1,90 @@
+{
+  // Debugging goes through the package scripts, not around them: a launch
+  // config that spells out its own runtime invocation is a second definition of
+  // how this app starts, and it is the one nobody updates.
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Service: dev (debug)",
+      "type": "node",
+      "request": "launch",
+      "runtimeExecutable": "pnpm",
+      "runtimeArgs": ["run", "dev"],
+      "cwd": "${workspaceFolder}",
+      // pnpm spawns tsx, which spawns node: without this the debugger attaches
+      // to the package manager and never reaches the process with the code in it.
+      "autoAttachChildProcesses": true,
+      "envFile": "${workspaceFolder}/.env",
+      "console": "integratedTerminal",
+      "skipFiles": ["<node_internals>/**"],
+      "sourceMaps": true,
+      "resolveSourceMapLocations": ["${workspaceFolder}/**", "!**/node_modules/**"],
+      "presentation": { "group": "1-service", "order": 1 }
+    },
+    {
+      "name": "Service: production bundle (debug)",
+      "type": "node",
+      "request": "launch",
+      "program": "${workspaceFolder}/backend/runtime/dist/index.js",
+      "cwd": "${workspaceFolder}/backend/runtime",
+      "preLaunchTask": "Build: all",
+      "envFile": "${workspaceFolder}/.env",
+      "env": { "NODE_ENV": "production" },
+      "console": "integratedTerminal",
+      "skipFiles": ["<node_internals>/**"],
+      "sourceMaps": true,
+      "presentation": { "group": "1-service", "order": 2 }
+    },
+    {
+      "name": "Console: Chrome on the dev server",
+      "type": "chrome",
+      "request": "launch",
+      "url": "http://localhost:4440",
+      "webRoot": "${workspaceFolder}/frontend/app",
+      // The task is a background task with a ready pattern, so this waits for
+      // Vite to actually be listening instead of racing it to the port.
+      "preLaunchTask": "Dev: console",
+      "sourceMapPathOverrides": {
+        "/@fs/*": "*",
+        "webpack:///./*": "${webRoot}/*"
+      },
+      "presentation": { "group": "2-console", "order": 1 }
+    },
+    {
+      "name": "Tests: whole suite (debug)",
+      "type": "node",
+      "request": "launch",
+      "runtimeExecutable": "pnpm",
+      // No file parallelism: worker threads run the code being debugged in
+      // processes the debugger has no breakpoints in.
+      "runtimeArgs": ["run", "test", "--", "--no-file-parallelism"],
+      "cwd": "${workspaceFolder}",
+      "autoAttachChildProcesses": true,
+      "console": "integratedTerminal",
+      "skipFiles": ["<node_internals>/**"],
+      "presentation": { "group": "3-tests", "order": 1 }
+    },
+    {
+      "name": "Tests: current file (debug)",
+      "type": "node",
+      "request": "launch",
+      "runtimeExecutable": "pnpm",
+      "runtimeArgs": ["exec", "vitest", "run", "--no-file-parallelism", "${relativeFile}"],
+      // From the root: `vitest.config.mjs` lists both scopes' test packages as
+      // projects, so the open file runs under its own scope's config.
+      "cwd": "${fileWorkspaceFolder}",
+      "autoAttachChildProcesses": true,
+      "console": "integratedTerminal",
+      "skipFiles": ["<node_internals>/**"],
+      "presentation": { "group": "3-tests", "order": 2 }
+    }
+  ],
+  "compounds": [
+    {
+      "name": "Service + console",
+      "configurations": ["Service: dev (debug)", "Console: Chrome on the dev server"],
+      "stopAll": true,
+      "presentation": { "group": "0-all", "order": 1 }
+    }
+  ]
+}
